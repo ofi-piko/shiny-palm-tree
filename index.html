@@ -1,0 +1,502 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бунт невест — полный пересказ (современный сайт)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- сброс и переменные ---------- */
+        :root {
+            --gold: #c8963e;
+            --deep: #2c1e0f;
+            --cream: #fdfaf3;
+            --paper: #fff9eb;
+            --accent: #8b5a2b;
+            --text: #3a3226;
+            --soft-shadow: 0 12px 30px rgba(0,0,0,0.08);
+            --transition: 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--deep);
+        }
+
+        /* ---------- анимированные элементы при скролле ---------- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal-scale.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ---------- общие контейнеры ---------- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.8rem;
+        }
+        section {
+            padding: 5rem 0;
+            position: relative;
+        }
+
+        /* ---------- хедер (герой) ---------- */
+        .hero {
+            height: 100vh;
+            min-height: 650px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #2c1e0f 0%, #4d3822 40%, #7a5a3a 100%);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23fdfaf3" fill-opacity="0.08" d="M0,224L60,213.3C120,203,240,181,360,181.3C480,181,600,203,720,218.7C840,235,960,245,1080,234.7C1200,224,1320,192,1380,176L1440,160L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.5;
+            z-index: 0;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            animation: heroEntrance 1.4s ease-out;
+        }
+        @keyframes heroEntrance {
+            0% {
+                opacity: 0;
+                transform: translateY(60px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .hero h1 {
+            font-size: 4.5rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 12px rgba(0,0,0,0.4);
+            letter-spacing: 2px;
+        }
+        .hero .subtitle {
+            font-size: 1.6rem;
+            font-weight: 300;
+            color: #f0dbb0;
+            max-width: 700px;
+            margin: 0 auto;
+            font-style: italic;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            animation: bounce 2s infinite;
+            color: #fff;
+            font-size: 2rem;
+            cursor: default;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-15px); }
+            60% { transform: translateX(-50%) translateY(-7px); }
+        }
+
+        /* ---------- карточки персонажей ---------- */
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+        .char-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            box-shadow: var(--soft-shadow);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .char-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.12);
+        }
+        .char-card .icon {
+            font-size: 3.5rem;
+            margin-bottom: 0.8rem;
+        }
+        .char-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.4rem;
+        }
+        .char-card .role {
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+        }
+        .char-card p {
+            font-size: 0.95rem;
+            color: #5e5344;
+        }
+
+        /* ---------- секции сюжета ---------- */
+        .story-section {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+        .story-section:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        .story-text {
+            flex: 1 1 400px;
+        }
+        .story-image {
+            flex: 1 1 400px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--soft-shadow);
+            background: #ddd6c8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            transition: transform 0.4s ease;
+        }
+        .story-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .story-image:hover {
+            transform: scale(1.02);
+        }
+        .story-text h2 {
+            font-size: 2.3rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+            display: inline-block;
+        }
+        .story-text h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 60%;
+            height: 3px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+        .story-text p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            text-align: justify;
+        }
+
+        /* ---------- цитата ---------- */
+        .quote-block {
+            background: var(--paper);
+            border-left: 8px solid var(--gold);
+            padding: 2rem 2.5rem;
+            margin: 3rem 0;
+            font-style: italic;
+            font-size: 1.3rem;
+            border-radius: 0 20px 20px 0;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+        }
+
+        /* ---------- футер ---------- */
+        .footer {
+            background: #2c1e0f;
+            color: #ddd6c8;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 4rem;
+            font-size: 0.9rem;
+        }
+
+        /* ---------- адаптивность ---------- */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 3.2rem;
+            }
+            .hero .subtitle {
+                font-size: 1.3rem;
+            }
+        }
+        @media (max-width: 768px) {
+            section {
+                padding: 3.5rem 0;
+            }
+            .hero {
+                min-height: 500px;
+                height: auto;
+                padding: 4rem 1rem;
+            }
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            .story-section {
+                flex-direction: column !important;
+                gap: 2rem;
+            }
+            .story-image {
+                min-height: 220px;
+                width: 100%;
+            }
+            .story-text h2 {
+                font-size: 1.9rem;
+            }
+            .characters-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .container {
+                padding: 0 1rem;
+            }
+            .quote-block {
+                font-size: 1.1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Hero / шапка ===== -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Бунт невест</h1>
+            <p class="subtitle">«Келинлар исёни» — комедия Саида Ахмада<br>Узбекистан, 1984</p>
+        </div>
+        <div class="scroll-hint">⌄</div>
+    </header>
+
+    <main>
+        <!-- Введение -->
+        <section>
+            <div class="container">
+                <div class="reveal">
+                    <h2 style="text-align:center; font-size:2.6rem; margin-bottom:2rem;">О пьесе</h2>
+                    <p style="max-width:800px; margin:0 auto; text-align:center; font-size:1.2rem;">
+                        Знаменитая узбекская пьеса, экранизированная в 1984 году. Сквозь смех и лукавство раскрывается извечное столкновение патриархального уклада и ветра перемен. Под одной крышей большого дома кипит настоящая домашняя революция.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Действующие лица -->
+        <section style="background:#fff9eb;">
+            <div class="container">
+                <div class="reveal">
+                    <h2 style="text-align:center; font-size:2.6rem; margin-bottom:2.5rem;">Действующие лица</h2>
+                </div>
+                <div class="characters-grid">
+                    <div class="char-card reveal-scale">
+                        <div class="icon">👑</div>
+                        <h3>Назира-ойим</h3>
+                        <p class="role">Свекровь</p>
+                        <p>Властная хранительница старых порядков, убеждена, что невестки — лишь тени её воли.</p>
+                    </div>
+                    <div class="char-card reveal-scale">
+                        <div class="icon">🌸</div>
+                        <h3>Ширин</h3>
+                        <p class="role">Младшая невестка</p>
+                        <p>Образованная, смелая, зачинщица «бунта». Работает агрономом, устала беспрекословно подчиняться.</p>
+                    </div>
+                    <div class="char-card reveal-scale">
+                        <div class="icon">🌿</div>
+                        <h3>Кумри и Зебо</h3>
+                        <p class="role">Старшие невестки</p>
+                        <p>Привыкли к гнёту, но постепенно обретают голос и присоединяются к протесту.</p>
+                    </div>
+                    <div class="char-card reveal-scale">
+                        <div class="icon">🧔</div>
+                        <h3>Улугбек</h3>
+                        <p class="role">Муж Ширин</p>
+                        <p>Старший сын, разрывается между матерью и женой, но выбирает справедливость.</p>
+                    </div>
+                    <div class="char-card reveal-scale">
+                        <div class="icon">👳</div>
+                        <h3>Бобо</h3>
+                        <p class="role">Дедушка</p>
+                        <p>Мудрый старик, иронично глядящий на перемены, его слово становится решающим.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Экспозиция -->
+        <section>
+            <div class="container story-section">
+                <div class="story-text reveal-left">
+                    <h2>Экспозиция</h2>
+                    <p><strong>«Рай для свекрови — ад для невесток».</strong> Утро в доме Назиры-ойим начинается с лавины команд. Невестки встают до рассвета: метут двор, меся́т тесто, таскают воду, стирают. Свекровь восседает на супе́, словно полководец, и не терпит ни секунды промедления. Ширин отличается от остальных — она читает книги, имеет образование, и её душа протестует против роли бессловесной служанки.</p>
+                </div>
+                <div class="story-image reveal-right">
+                    <img src="https://images.unsplash.com/photo-1590247813693-5541d1c8e3cf?w=600&h=400&fit=crop&crop=center" alt="Узбекский двор" loading="lazy" onerror="this.style.display='none'">
+                </div>
+            </div>
+        </section>
+
+        <!-- Завязка -->
+        <section style="background:#f9f3e7;">
+            <div class="container story-section">
+                <div class="story-image reveal-left">
+                    <img src="https://images.unsplash.com/photo-1604881991720-f91a3e2b2e6d?w=600&h=400&fit=crop&crop=center" alt="Тетрадь невестки" loading="lazy" onerror="this.style.display='none'">
+                </div>
+                <div class="story-text reveal-right">
+                    <h2>Завязка</h2>
+                    <p>Однажды свекровь застаёт Ширин с книгой — разражается скандал. Вечером Ширин заводит тетрадь, куда записывает бесконечные обязанности и придирки. За чаем с подругами рождается дерзкая идея — устроить молчаливую забастовку. Утром, когда Назира-ойим отдаёт привычный приказ, невестки садятся на топчаны и <strong>не двигаются с места</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Развитие бунта -->
+        <section>
+            <div class="container story-section">
+                <div class="story-text reveal-left">
+                    <h2>Развитие бунта</h2>
+                    <p>Мужья в панике: их жёны отказываются работать. Улугбек пытается приструнить Ширин, но та зачитывает список — от утренней побудки до ночной подачи чая. В доме воцаряется хаос: мужчины впервые месят тесто (мука столбом), готовят плов (рис сгорел, морковь порезана криво), стирают (пена на весь двор). Соседи хохочут, наблюдая за невиданным зрелищем.</p>
+                </div>
+                <div class="story-image reveal-right">
+                    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&h=400&fit=crop&crop=center" alt="Готовка плова" loading="lazy" onerror="this.style.display='none'">
+                </div>
+            </div>
+        </section>
+
+        <!-- Кульминация -->
+        <section style="background:linear-gradient(0deg, #fff5e6, #fef8f0);">
+            <div class="container">
+                <div class="reveal">
+                    <div class="quote-block">
+                        <h2 style="margin-bottom:1rem;">Кульминация</h2>
+                        <p>Назира-ойим призывает старейшин и соседок, чтобы пристыдить «бунтовщиц». Но Ширин произносит горячую речь: «Разве мы не достойны минуты покоя и слова благодарности? Разве наши мужья не такие же люди, чтобы вымыть за собой пиалу?». Молодые женщины одобрительно кивают. И тут слово берёт дедушка Бобо: <strong>«А ведь девушка дело говорит. Времена меняются».</strong> Его поддержка рушит стену старого порядка. Улугбек при всех просит у жены прощения.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Развязка -->
+        <section>
+            <div class="container story-section">
+                <div class="story-image reveal-left">
+                    <img src="https://images.unsplash.com/photo-1533900298313-7b4e2c1fa3c3?w=600&h=400&fit=crop&crop=center" alt="Счастливая семья" loading="lazy" onerror="this.style.display='none'">
+                </div>
+                <div class="story-text reveal-right">
+                    <h2>Развязка</h2>
+                    <p>Назира-ойим остаётся одна посреди двора. Видя счастливых сыновей и невесток, она смягчается: <strong>«Ладно, дочки. Будем жить по-новому».</strong> Правда, тут же пытается дать совет, но осекается — теперь хозяйки сами. Мужчины, пусть и неуклюже, продолжают помогать по дому. Дом наполняется смехом и согласием, а невестки больше не «тени с опущенными головами».</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Итог -->
+        <section style="background:#2c1e0f; color:white;">
+            <div class="container reveal">
+                <p style="font-size:1.4rem; text-align:center; font-style:italic; max-width:700px; margin:0 auto; color:#f0dbb0;">
+                    «Дом держится не на страхе, а на любви и справедливости»
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            По мотивам пьесы Саида Ахмада «Келинлар исёни» (1984, Узбекистан). Современный пересказ.
+        </div>
+    </footer>
+
+    <!-- Скрипт анимации при скролле -->
+    <script>
+        (function() {
+            const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // анимируем только один раз
+                    }
+                });
+            }, {
+                threshold: 0.2,
+                rootMargin: "0px 0px -40px 0px"
+            });
+
+            reveals.forEach(el => observer.observe(el));
+
+            // лёгкий параллакс для hero при скролле
+            window.addEventListener('scroll', () => {
+                const hero = document.querySelector('.hero');
+                const scrolled = window.pageYOffset;
+                if (hero) {
+                    hero.style.backgroundPositionY = scrolled * 0.4 + 'px';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+```
